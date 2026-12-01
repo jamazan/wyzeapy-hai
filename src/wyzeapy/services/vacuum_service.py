@@ -327,9 +327,7 @@ class VacuumService(BaseService):
         payload = {"type": control_type, "value": value, "vacuumMopMode": 0}
         if rooms is not None:
             payload["rooms_id"] = list(rooms)
-        return await self._venus_post(
-            f"/plugin/venus/{device.mac}/control", payload
-        )
+        return await self._venus_post(f"/plugin/venus/{device.mac}/control", payload)
 
     async def _venus_get_maps(self, device: Device) -> Dict[Any, Any]:
         return await self._venus_get(

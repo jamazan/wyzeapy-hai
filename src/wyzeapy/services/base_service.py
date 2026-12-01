@@ -1204,9 +1204,7 @@ class BaseService:
 
         return response_json
 
-    async def _olive_get(
-        self, url: str, **params: Any
-    ) -> Dict[Any, Any]:
+    async def _olive_get(self, url: str, **params: Any) -> Dict[Any, Any]:
         """Signed olive GET used by scale/pluto and similar plugin services."""
         await self._auth_lib.refresh_if_should()
 
