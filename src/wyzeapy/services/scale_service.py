@@ -81,9 +81,7 @@ class ScaleRecord:
         user_id = data.get("user_id")
         self.user_id: str | None = str(user_id) if user_id is not None else None
         device_id = data.get("device_id")
-        self.device_id: str | None = (
-            str(device_id) if device_id is not None else None
-        )
+        self.device_id: str | None = str(device_id) if device_id is not None else None
         mac = data.get("mac")
         self.mac: str | None = str(mac) if mac is not None else None
 
@@ -132,8 +130,7 @@ class ScaleService(BaseService):
         scales = [
             device
             for device in self._devices
-            if device.type is DeviceTypes.SCALE
-            or device.product_model in SCALE_MODELS
+            if device.type is DeviceTypes.SCALE or device.product_model in SCALE_MODELS
         ]
         return [Scale(scale.raw_dict) for scale in scales]
 
@@ -171,7 +168,9 @@ class ScaleService(BaseService):
             data = data.get("family_member_list") or data.get("list") or []
         if not isinstance(data, list):
             return []
-        return [ScaleFamilyMember(member) for member in data if isinstance(member, dict)]
+        return [
+            ScaleFamilyMember(member) for member in data if isinstance(member, dict)
+        ]
 
     @classmethod
     def _record_matches_scale(cls, scale: Scale, record: ScaleRecord) -> bool:
@@ -200,7 +199,9 @@ class ScaleService(BaseService):
         norm_record = ScaleService._normalize_mac(record_mac)
         if norm_record == norm_scale:
             return True
-        return ScaleService._mac_suffix(scale_mac) == ScaleService._mac_suffix(record_mac)
+        return ScaleService._mac_suffix(scale_mac) == ScaleService._mac_suffix(
+            record_mac
+        )
 
     @staticmethod
     def _items_have_mac(data: Any) -> bool:
@@ -227,9 +228,7 @@ class ScaleService(BaseService):
             f"{base}/plugin/{plugin}/get_latest_record",
             **params,
         )
-        record = self._record_for_scale(
-            scale, response.get("data"), require_mac=False
-        )
+        record = self._record_for_scale(scale, response.get("data"), require_mac=False)
         if record is not None:
             return record
 
@@ -241,18 +240,14 @@ class ScaleService(BaseService):
             f"{base}/plugin/{plugin}/get_latest_record",
             **fallback_params,
         )
-        record = self._record_for_scale(
-            scale, response.get("data"), require_mac=True
-        )
+        record = self._record_for_scale(scale, response.get("data"), require_mac=True)
         if record is not None:
             return record
 
         # get_latest_record ignores device_id for JA.SC; range queries honor it.
         range_end = datetime.now()
         for days in SCALE_HISTORY_LOOKBACK_DAYS:
-            range_start = datetime.fromtimestamp(
-                range_end.timestamp() - days * 86400
-            )
+            range_start = datetime.fromtimestamp(range_end.timestamp() - days * 86400)
             records = await self.get_records(
                 scale,
                 start_time=range_start,
@@ -292,7 +287,9 @@ class ScaleService(BaseService):
             f"{base}/plugin/{plugin}/get_record_range",
             **params,
         )
-        records = self._records_for_scale(scale, response.get("data"), require_mac=False)
+        records = self._records_for_scale(
+            scale, response.get("data"), require_mac=False
+        )
         if records:
             return records
 
@@ -309,9 +306,7 @@ class ScaleService(BaseService):
             f"{base}/plugin/{plugin}/get_record_range",
             **fallback_params,
         )
-        return self._records_for_scale(
-            scale, response.get("data"), require_mac=True
-        )
+        return self._records_for_scale(scale, response.get("data"), require_mac=True)
 
     def _records_for_scale(
         self, scale: Scale, data: Any, *, require_mac: bool
